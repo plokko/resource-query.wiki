@@ -1,92 +1,116 @@
-To filter results extend the protected propriety *$filteredFields* specifying what fields you want to filter
+## Adding filters
+Filters are composed of a filter name (request query parameter associated with the filter), 
+a condition used to parse the filters and a (optional) field name used to specify the table field to apply the filter to.
 
+The condition can be either a base query condition (like `=`,`!=`,`<>`,`like`,`in`, etc.), 
+a shortand helper like `like%`,`%like` or `%like%` that will add a "%" character before, after or at both ends of the input
+or a Callable function that will resolve the filter.
+To the Callable filter will be passed 3 parameters:
+ 0. \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder query - The query where to apply the filter
+ 1. mixed $value - The filtered value
+ 2. FilterCondition $condition - The current condition, used to retrive condition or field name, etc. 
+
+You can add the filter in many ways:
+```
+// With the add function (default)
+$resource->filters->add(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+// Called as a parameter
+$resource->filters-><FILTER_NAME>;
+// Accessed as an array
+$resource->filters['<FILTER_NAME>'];
+// Called as a function
+$resource->filters-><FILTER_NAME>([<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+```
+
+You can also define or modifiy filter conditions or field name with the `condition` or `field` functions, ex:
 ```php
-class TestQuerableResource extends \Plokko\QuerableResource\QuerableResource {
-      protected
-        $filteredFields = ['name','email']; // enable filtering for name and email columns
-      protected function getQuery(): Illuminate\Database\Eloquent\Builder
-      {
-          return App\User::where('id','>',1); // Just a simple query to demonstrate functionality
-      }
+$resource->filters->add('filter1')->condition('=')->field('fieldA');
+$resource->filters->filter2->condition('like')->field('fieldB');
+```
+
+You can remove a filter with 
+```php $resource->filters->remove('<FILTER_NAME>');```
+or with unset function
+```php unset($resource->filters['<FILTER_NAME>']);```
+
+If you wish to remove all filters use
+```php $resource->removeFilters();```
+
+### Filter definition
+Filters can be added either during class inizialization (if extended ResourceQuery)
+```php
+class MyClassResource extends ResourceQuery{
+    //...
+    function __construct() {
+        //Remember to call parent constructor for inizialization
+        parent::__construct();
+        // Adding filters
+        $this->filters->add('filter1','=','fieldA');
+        $this->filters->add('filter2','like','fieldB');
+        //...
+    }
+    //...
 }
 ```
-You do not need to pass anything to the resource, the filtering is automatic and transparent.
-```php
-Route::get('/test',function(){
-    $qr = new TestQuerableResource();
-    return $qr;
-});
-```
-By default the comparison is done with the *LIKE 'value%'*; for example the page `/test?name=a` will search all the user with a name starting with 'a'.
 
-## Alias
-If you want to use a query parameter different from the field you can specify the alias as key for the field:
+Or by directly calling the resource
 ```php
-class TestQuerableResource extends \Plokko\QuerableResource\QuerableResource {
-      protected
-        $filteredFields = [
-		'n' => 'name', // query parameter n to field name
-		'mail' => 'email', // query parameter mail to field email
-	];
-	//....
-}
+$query = MyModel::select('id','etc');
+$resource =  new QueryBuilder($query);
+// Note: this works also with already defined classes by adding or replacing existing filters
+// Ex. replace lines above with: $resource = new ExampleResourceQuery();
+$resource->filters->add('filter1','=','fieldA');
+$resource->filters->add('filter2','like','fieldB');
 ```
-#### Advanced filtering options
-Instead of the field name you can specify an array of filtering options like
- - _field_ - string (required) - corresponding field name, required
- - _type_ - string - type of comparaison (ex. '=','like','>','>=',...)
+
+### Filter root name
+If you want to encapsulate all your filter in an array (ex. "url?filter[filter-name]=value" ) you can define it with `setFiltersRoot`
+
 ```php
-class TestQuerableResource extends \Plokko\QuerableResource\QuerableResource {
-      protected
-        $filteredFields = [
-		'n' => [ //an can be used
-			'field'=>'name', 
-			'type'=>'like',
-		],
-		[
-			'field'=>'email', // If no alias is specified field will be used as query parameter
-			//comparaison type is optional
-		]
-	];
-	//....
+$resource->setFiltersRoot('filter');//<-- 'filter' will be used as the root query parameter 
+```
+or by setting `$filtersRoot` in the class definition:
+```php
+class ExampleResourceQuery extends ResourceQuery{
+    protected $filtersRoot = 'filter';
+    //...
 }
 ```
 
-#### Changing query field name
-If you want to group all filtering field in an input group, for example filter[filed_name], you need to edit the protected propriety *$filterQueryParameter* 
+### Additional filter rules
+
+#### Default filter value
+If you want to apply a default value if the field is not present you can use defaultValue function:
 
 ```php
-class TestQuerableResource extends \Plokko\QuerableResource\QuerableResource {
-      protected
-        $filteredFields = ['name','email'], // enable filtering for name and email columns
-        $filterQueryParameter='filter';
-      protected function getQuery(): Illuminate\Database\Eloquent\Builder
-      {
-          return App\User::where('id','>',1); // Just a simple query to demonstrate functionality
-      }
-}
+$resource->filters->add('filter1','=','fieldA')->defaultValue('1234');//If filter "filter1" is not set it will be applied with value "123"
 ```
-The url of the last example will now be `/test?filter[name]=a`
 
-## Define filtering rules
+#### Value formatting
+If you want to format the filter value (ex. escaping characters, capitalize, etc.) 
+before the filter is applied you can add a callable function with the `formatValue` function.
+The original filter value will be passed as a parameter and the return value will be used as the new filter value.
 
-## Custom filtering function
-If your query needs a more fine-tuning you can override the default *filter* function and specify your custom filtering function:
+Example:
 ```php
-class TestQuerableResource extends \Plokko\QuerableResource\QuerableResource {
-	// No need to specify $filteredFields, we're using a custom filtering function
-
-	//Override the default filtering function
-    protected function filter(Builder &$query,array $filterValues){
-		if(array_key_exists('name',$filterValues)){
-			$query->where('name','LIKE','%'.$filterValues['name'].'%');//apply your filtering
-		}
-		//....
-	}
-
-	protected function getQuery(): Illuminate\Database\Eloquent\Builder
-	{
-		return App\User::where('id','>',1); // Just a simple query to demonstrate functionality
-	}
-}
+$resource->filters->add('filter1','=','fieldA')->formatValue(function($value){ return trim($value); });
 ```
+
+#### Apply only if another filter is present
+If you want to apply a filter ONLY if one or more filters are present you can use `applyIfPresent` function
+```php
+$resource->filters->add('filter1','=','fieldA');
+$resource->filters->add('filter2','like','fieldB');
+// If fitler1 or filter2 are empty fitler3 will be ignored
+$resource->filters->add('filter3','=','fieldC')->applyIfPresent('filter1','filter2');
+```
+
+#### Apply only if another filter is absent
+If you want to apply a filter ONLY if one or more filters are absent you can use `applyIfNotPresent` function
+```php
+$resource->filters->add('filter1','=','fieldA');
+$resource->filters->add('filter2','like','fieldB');
+// If fitler1 or filter2 are not empty fitler3 will be ignored
+$resource->filters->add('filter3','=','fieldC')->applyIfNotPresent('filter1','filter2');
+```
+
