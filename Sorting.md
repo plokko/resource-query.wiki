@@ -25,3 +25,19 @@ $resource->orderBy->test1->field(function($query,$direction){
           ->orderBy('id','asc');        
 });
 ```
+
+## Order query parameter
+The filter query parameter can be set with the `$orderField` parameter of the ResourceQuery.
+The filter can be specified as a key value with the sorting parameter as key and the direction as a value or by using one of the two short syntax (as string, comma separated):
+* `<sorting_parameter>[:<direction>]`
+* `[+|-]<sorting_parameter>`  where prepending "+" means ascending order and "-" descending order
+
+Example:
+
+    page?order_by[field1]=&order_by[field2]=asc&order_by[field3]=desc
+Or
+
+    page?order_by=field1,field2:asc,field3:desc
+Or
+
+    page?order_by=field1,+field2,-field3
