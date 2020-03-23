@@ -1,5 +1,6 @@
 If you want to customize the data representation you can specify an [Eloqent API Resource](https://laravel.com/docs/master/eloquent-resources) in the protected field *$useResource*:
-php
+
+```php
 class TestQuerableResource extends \Plokko\QuerableResource\QuerableResource {
   protected
    $useResource = \App\Http\Resources\UserResource::class;
