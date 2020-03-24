@@ -7,7 +7,8 @@ import ResourceQuery from "../../vendors/plokko/resource-query/js/ResourceQuery"
 // Make it available in pages
 window.ResourceQuery = ResourceQuery;
 //...
-``
+```
+
 ### Usage
 Instantiate a new ResourceQuery by specifying target URL and method (default get):
 ```js
