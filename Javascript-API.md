@@ -3,7 +3,7 @@ the package is distributed with the composer package instead of a separate npm p
 
 Include it in `resources/js/app.js`
 ```js
-import ResourceQuery from "../../vendors/plokko/resource-query/js/ResourceQuery";
+import ResourceQuery from "../../vendor/plokko/resource-query/js/ResourceQuery";
 // Make it available in pages
 window.ResourceQuery = ResourceQuery;
 //...
@@ -16,31 +16,13 @@ Instantiate a new ResourceQuery by specifying target URL and method (default get
 let rq = new ResourceQuery('/url','get');
 ```
 
-The back-end should be something as follow:
-```php
-class MyController extends Controller {
-    //...
-    function testPage(Request $request){
-        $resource = new UserResourceQuery();
-        //...add filters, etc.
 
-        // if it's an Ajax resource return the resource directly 
-        if($request->ajax()){
-            return $resource;
-        }
-
-        // Or else return the HTML page
-        return view('mypage');
-    }
-    //...
-}
-```
 
 You can add or modify filters, sorting and options
 ```js
-// Set filters root parameter (must be the same as the back-end)
+// Set filters query parameter (must be the same as the back-end)
 rq.filtersRoot = 'filters';
-// Set orderby parameter (must be the same as the back-end)
+// Set orderby query parameter (must be the same as the back-end)
 rq.orderField = 'order_by';
 
 // Add a filter
