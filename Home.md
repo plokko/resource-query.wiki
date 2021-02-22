@@ -54,11 +54,14 @@ class MyController extends Controller {
     public function example1(Request $request){
         $resource = new ExampleResourceQuery();
         if($request->ajax()){
-            return $resource;
+            return $resource;//Apply the query to Ajax request
         }
         view('example',compact('resource'));
     }
 
+    /**
+    * Using the builder
+    */
     public function example2(Request $request){
         $query = User::select(['id','name','email'])->where('id','>',0);
         $resource =  new QueryBuilder($query);
