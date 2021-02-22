@@ -24,7 +24,7 @@ You can add or modify filters, sorting and options
 Filters:
 ```js
 // Set filters query parameter (must be the same as the back-end)
-rq.filtersRoot = 'filters';
+rq.filterParameter = 'filters';
 // Add a filter
 rq.filters.test1 = 'a';
 // or
@@ -38,7 +38,7 @@ rq.clearFilters();
 Sorting:
 ```js
 // Set orderby query parameter (must be the same as the back-end)
-rq.orderField = 'order_by';
+rq.orderParameter = 'order_by';
 //Set sorting fileds
 rq.order_by = ['field1',['field2','desc']];
 //or
