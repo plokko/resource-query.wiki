@@ -1,42 +1,46 @@
 # Resource-query
 Automatic filtering and sorting for Laravel queries with Ajax capabilities.
 
-## Scope of this package
-This package adds classes that help automate the creation of back-end defined user queries (Ajax) with advanced functions like filtering, sorting, pagination, resource casting and smart casting.
-The query will be based on a pre-defined Eloqent query and the user may customize the query by applying pre-defined query parameters. 
-All the query parameters are easly defined and customized in the back-end allowing strict control on what the user can see or do.
+In most of Laravel applications there is a need to show data to the user with filtering and ordering capabilities.
+Usually this is a tedious process and no libraries except for pagination and data representation (JsonResource) are provided.
+
+This library offers a way to easly define filtering and ordering capabilities for the user (Ajax), pagination and resource casting in a well readable and reusable class.
 
 ## Installation
 Install it via composer
 `composer require plokko\resource-query`
 
-## Initialization
-To use this class you must extend the base `ResourceQuery` class or use a builder.
-Exending `ResourceQuery` class is preferred if you plan to reutilize the same settings, the builder approach is quicker if you plan to use it one time only.
+## Usage
+To initialize ResourceQuery you need to specify the base query; 
+this query will be used in all request and filter and ordering functions will be added to it.
+
+There are two ways of using ResourceQuery: 
+by extending the **ResourceQuery** class or in-place by using the **QueryHelper** class.
+The first approach is more usefull if you plan to use the same query in different places, the second method is more flexible if you plan to use it one time only and you want to avoid the definition of a new class just for that.
 
 ### Extending ResourceQuery
 Create a new class that extends `plokko\ResourceQuery\ResourceQuery` and implement the function `getQuery()` that will return the base query
 
 ```php
+use App\Models\User;
 use plokko\ResourceQuery\ResourceQuery;
 
 class ExampleResourceQuery extends ResourceQuery{
 
     protected function getQuery():Builder {
         // Return the base query
-        return MyModel::select('id','a','b')
-                ->where('fixed_condition',1);
+        return User::select(['id','name','email'])->where('id','>',0); // Just a simple query to demonstrate functionality
     }
     
 }
 ```
 
 ### Using the builder
-Or by defining it in-place with `QueryBuilder`
+
 ```php
 use plokko\ResourceQuery\QueryBuilder;
-
-$query = MyModel::select('id','etc');
+//...
+$query = User::select(['id','name','email'])->where('id','>',0);
 //Add the base query
 $resource =  new QueryBuilder($query);
 ```
@@ -54,8 +58,9 @@ class MyController extends Controller {
         }
         view('example',compact('resource'));
     }
+
     public function example2(Request $request){
-        $query = MyModel::select('id','etc');
+        $query = User::select(['id','name','email'])->where('id','>',0);
         $resource =  new QueryBuilder($query);
 
         if($request->ajax()){
