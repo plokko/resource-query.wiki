@@ -1,16 +1,60 @@
+This package allows the definition of filters applicable to the base query by the user.
+
+## Defining filters
+
+Filters can be defined in the *init* method of the class
+```php
+class ExampleQuerableResource extends ResourceQuery {
+
+    protected function getQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return User::where('id','>',0); // Just a simple query to demonstrate functionality
+    }
+
+    protected function init()
+    {
+        $this->filters->add('name')->field('name')->condition('%like%');
+        $this->filters-
+        //...
+    }
+
+}
+```
+or after its initialization
+
+```php
+$qr = new ExampleQuerableResource();
+$qr->filters->add('email')->field('email')->condition('like%');
+//...
+$query = User::select(['id','name','email'])->where('id','>',0);
+$qr2 =  new QueryBuilder($query);
+$qr2->filters->add('name')->field('name')->condition('%like%');
+$qr2->filters->add('email')->field('email')->condition('like%');
+```
+The *init* function will be called after the class constructor so any additional filters will be applied after.
+
 ## Adding filters
 Filters are composed of a filter name (request query parameter associated with the filter), 
-a condition used to parse the filters and a (optional) field name used to specify the table field to apply the filter to.
+a condition used to parse the filters and a field name used to specify the table field to apply the filter to.
 
-The condition can be either a base query condition (like `=`,`!=`,`<>`,`like`,`in`, etc.), 
+You can add the filter via the **add** or **set** function, the add method will add or edit an existing filter, the set method will overwrite it if exists.
+
+```php
+$qr = new ExampleQuerableResource();
+$qr->filters->add('filter-label')->field('fieldA')->condition('=');
+$qr->filters->set('filter-label2')->field('fieldB')->condition('%like%');
+```
+### Filter  conditions
+The condition can be either a base SQL condition (like `=`,`!=`,`<>`,`like`,`in`, etc.), 
 a shortand helper like `like%`,`%like` or `%like%` that will add a "%" character before, after or at both ends of the input
 or a Callable function that will resolve the filter.
+
 To the Callable filter will be passed 3 parameters:
  0. \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder query - The query where to apply the filter
  1. mixed $value - The filtered value
  2. FilterCondition $condition - The current condition, used to retrive condition or field name, etc. 
 
-You can add the filter in many ways:
+### Filter accessors
 ```
 // With the add function (default)
 $resource->filters->add(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
@@ -22,11 +66,6 @@ $resource->filters['<FILTER_NAME>'];
 $resource->filters-><FILTER_NAME>([<CONDITION:string|callable>],[<FIELD_NAME:string>]);
 ```
 
-You can also define or modifiy filter conditions or field name with the `condition` or `field` functions, ex:
-```php
-$resource->filters->add('filter1')->condition('=')->field('fieldA');
-$resource->filters->filter2->condition('like')->field('fieldB');
-```
 
 You can remove a filter with 
 ```php $resource->filters->remove('<FILTER_NAME>');```
