@@ -13,6 +13,7 @@ Install it via composer
 ## Usage
 To initialize ResourceQuery you need to specify the base query; 
 this query will be used in all request and filter and ordering functions will be added to it.
+
 **NOTE:** The user query may only add filters and will not remove any conditions set on the base query so if you need to apply restriction you should apply on the base query as they are not editable by the user; this applies also to sorting so you should avoid applying ordering in the base query if you want to enable user sorting as the user sorting will be added to the base sorting.
 
 There are two ways of using ResourceQuery: 
