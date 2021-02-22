@@ -75,4 +75,4 @@ rq.get({cancelToken})
 cancelcancelToken.cancel();
 ```
 
-See [Axios request configuration](https://github.com/axios/axios#request-config) for other supported configuration options (some proprieties may be ignored)
+See [Axios request configuration](https://github.com/axios/axios#request-config) for other supported configuration options (some properties may be ignored)
