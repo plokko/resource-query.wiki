@@ -50,71 +50,65 @@ a shortand helper like `like%`,`%like` or `%like%` that will add a "%" character
 or a Callable function that will resolve the filter.
 
 To the Callable filter will be passed 3 parameters:
- 0. \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder query - The query where to apply the filter
- 1. mixed $value - The filtered value
- 2. FilterCondition $condition - The current condition, used to retrive condition or field name, etc. 
+ 1. `\Illuminate\Database\Eloquent\Builder` $query - The query where to apply the filter
+ 2. `mixed` $value - The filtered value
+ 3. `FilterCondition` $condition - The current condition, used to retrive condition or field name, etc. 
 
-### Filter accessors
+```php
+$qr->filters->add('label')
+//->field('field') //<-- Field is optional for callback filters as you will write your own query
+->condition(function($query,$value,FilterCondition $condition){
+     $query->where('field1','like',$value)//Your custom query, just an example
+           ->where('field2','like',$value);
+   });
 ```
-// With the add function (default)
+### Additional defining methods
+This library allows many ways to access and define the fiters:
+you can define condition and field directly on the add or set function
+```php
 $resource->filters->add(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+$resource->filters->set(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+```
+Or call it as a parameter, array or function (it will work like the *add* method)
+```php
 // Called as a parameter
-$resource->filters-><FILTER_NAME>;
+$qr->filters-><FILTER_NAME>;
+
 // Accessed as an array
-$resource->filters['<FILTER_NAME>'];
+$qr->filters['<FILTER_NAME>'];
 // Called as a function
-$resource->filters-><FILTER_NAME>([<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+$qr->filters-><FILTER_NAME>([<CONDITION:string|callable>],[<FIELD_NAME:string>]);
 ```
 
+The *add* and *set* function can be called also on the condition allowing a fluent filter definition:
+
+```php
+$qr->filters
+     ->add('name')->field('name')->condition('like')
+     ->add('email')->field('email')->condition('like'); //the add funtion will add a new filter and set the definition on the new one.
+```
+
+### Removing filters
 
 You can remove a filter with 
-```php $resource->filters->remove('<FILTER_NAME>');```
+```php $qr->filters->remove('<FILTER_NAME>');```
 or with unset function
-```php unset($resource->filters['<FILTER_NAME>']);```
+```php unset($qr->filters['<FILTER_NAME>']);```
 
 If you wish to remove all filters use
-```php $resource->removeFilters();```
+```php $qr->removeFilters();```
+or
+```php $qr->filters->removeAll();```
 
-### Filter definition
-Filters can be added either during class inizialization (if extended ResourceQuery)
-```php
-class MyClassResource extends ResourceQuery{
-    //...
-    function __construct() {
-        //Remember to call parent constructor for inizialization
-        parent::__construct();
-        // Adding filters
-        $this->filters->add('filter1','=','fieldA');
-        $this->filters->add('filter2','like','fieldB');
-        //...
-    }
-    //...
-}
-```
 
-Or by directly calling the resource
-```php
-$query = MyModel::select('id','etc');
-$resource =  new QueryBuilder($query);
-// Note: this works also with already defined classes by adding or replacing existing filters
-// Ex. replace lines above with: $resource = new ExampleResourceQuery();
-$resource->filters->add('filter1','=','fieldA');
-$resource->filters->add('filter2','like','fieldB');
-```
-
-### Filter root name
-If you want to encapsulate all your filter in an array (ex. "url?filter[filter-name]=value" ) you can define it with `setFiltersRoot`
+### Filter query parameter
+Filters are passed as query parameters, to avoid query parameter conflicts they can be encapsulated as a query array (ex. "url?filter[name]=value1&filter[email]=value2" ) by defining it with `setQueryParameter` on the FilterBuilder
 
 ```php
-$resource->setFiltersRoot('filter');//<-- 'filter' will be used as the root query parameter 
+$qr->filters->setQueryParameter('filter');//<-- 'filter' will be used as the root query parameter 
 ```
-or by setting `$filtersRoot` in the class definition:
-```php
-class ExampleResourceQuery extends ResourceQuery{
-    protected $filtersRoot = 'filter';
-    //...
-}
-```
+
+By default `'filter'` will be used as a query parameter, if the query parameter is set to `null` the root query parameter will be used (ex.: "url?name=value1&email=value2")
 
 ### Additional filter rules
 
