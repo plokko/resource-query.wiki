@@ -54,6 +54,8 @@ See [Filters](https://github.com/plokko/resource-query/wiki/Filters), [Sorting](
 ### Use
 The `ResourceQuery` class can be either be used as an Eloquent collection, returned as a response or cast as a JSON string or Array (with the toArray function); the class will automatically resolve the query, apply filter and cast itself to the proper value.
 
+This can be especially usefull if you plan to render the page via Php accessing the `ResourceQuery` instance as a collection but update all subsequent request with Ajax functions.
+
 ```php
 class MyController extends Controller {
     //...
