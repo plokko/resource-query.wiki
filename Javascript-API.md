@@ -87,3 +87,21 @@ cancelcancelToken.cancel();
 ```
 
 See [Axios request configuration](https://github.com/axios/axios#request-config) for other supported configuration options (some properties may be ignored)
+
+## Paginator helper
+To help fetching paginated data you can use the `Paginator` helper by calling the paginate function
+```js
+let rq = new ResourceQuery('/url','get');
+//appy ordering or filters
+let paginator = rq.paginate(true); //Set argument to true to start fetching first page right away
+```
+This class will fetch a page of data with the `loadMore()` function (will be called after initialization if prefetch argument is set to true or not set) and appent the data to the `data` parameter.
+The `loadMore()` function will return a promise and set the `loading` parameter to true while is running; subsequent running of this function will fetch only one pagie if the previous request is still running.
+ 
+
+```js
+console.log(paginator.data); // paginator data, array
+console.log(paginator.loading); // true if is already fetching another page. boolean
+console.log(paginator.hasMore()); // true if is already fetching another page
+paginator.loadData().then(...)
+```
