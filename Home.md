@@ -77,3 +77,5 @@ class MyController extends Controller {
     //...
 }
 ```
+
+See [Filters](https://github.com/plokko/resource-query/wiki/Filters), [Sorting](https://github.com/plokko/resource-query/wiki/Sorting), [Pagination](https://github.com/plokko/resource-query/wiki/Pagination) or [Resource casting](https://github.com/plokko/resource-query/wiki/Resource-casting) sections for further informations.
