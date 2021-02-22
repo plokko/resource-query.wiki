@@ -17,14 +17,14 @@ let rq = new ResourceQuery('/url','get');
 ```
 
 
-
 You can add or modify filters, sorting and options
+```js
+```
+
+Filters:
 ```js
 // Set filters query parameter (must be the same as the back-end)
 rq.filtersRoot = 'filters';
-// Set orderby query parameter (must be the same as the back-end)
-rq.orderField = 'order_by';
-
 // Add a filter
 rq.filters.test1 = 'a';
 // or
@@ -32,18 +32,29 @@ rq.filter('test1','a');
 // or
 rq.addFilters({test1:'a',test2:'b'});
 
-// Order
-rq.order_by = ['field1',['field2','desc']];
-// or
-rq.orderBy('field1','asc');
-
 // Clears all the filters
 rq.clearFilters();
+```
+Sorting:
+```js
+// Set orderby query parameter (must be the same as the back-end)
+rq.orderField = 'order_by';
+//Set sorting fileds
+rq.order_by = ['field1',['field2','desc']];
+//or
+rq.order_by = ['field1','-field2'];
+// or
+rq.orderBy('field1','asc').orderBy('field2','desc');
+
 // Clears all the orderby options
 rq.clearOrderBy();
+```
+```js
 //Clears all the filters and orderby options
 rq.resetQuery();
-
+```
+Pagination:
+```js
 // Set page (if pagination is enabled)
 rq.page = 2;
 // Set the page size (may be ignored by the back-end if not allowed)
