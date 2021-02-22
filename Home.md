@@ -57,7 +57,7 @@ class MyController extends Controller {
     public function example1(Request $request){
         $resource = new ExampleResourceQuery();
         if($request->ajax()){
-            return $resource;//Apply the query to Ajax request
+            return $resource;//Return data to the Ajax request
         }
         view('example',compact('resource'));
     }
