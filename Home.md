@@ -10,7 +10,7 @@ This library offers a way to easly define filtering and ordering capabilities fo
 Install it via composer
 `composer require plokko\resource-query`
 
-## Usage
+## Definition
 To initialize ResourceQuery you need to specify the base query; 
 this query will be used in all request and filter and ordering functions will be added to it.
 
@@ -49,7 +49,10 @@ $resource =  new QueryBuilder($query);
 ```
 
 
-## Example usage
+See [Filters](https://github.com/plokko/resource-query/wiki/Filters), [Sorting](https://github.com/plokko/resource-query/wiki/Sorting), [Pagination](https://github.com/plokko/resource-query/wiki/Pagination) or [Resource casting](https://github.com/plokko/resource-query/wiki/Resource-casting) sections for further informations.
+
+### Use
+The `ResourceQuery` class can be either be used as an Eloquent collection, returned as a response or cast as a JSON string or Array (with the toArray function); the class will automatically resolve the query, apply filter and cast itself to the proper value.
 
 ```php
 class MyController extends Controller {
@@ -77,5 +80,3 @@ class MyController extends Controller {
     //...
 }
 ```
-
-See [Filters](https://github.com/plokko/resource-query/wiki/Filters), [Sorting](https://github.com/plokko/resource-query/wiki/Sorting), [Pagination](https://github.com/plokko/resource-query/wiki/Pagination) or [Resource casting](https://github.com/plokko/resource-query/wiki/Resource-casting) sections for further informations.
