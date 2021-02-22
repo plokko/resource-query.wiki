@@ -14,7 +14,6 @@ class ExampleQuerableResource extends ResourceQuery {
     protected function init()
     {
         $this->filters->add('name')->field('name')->condition('%like%');
-        $this->filters-
         //...
     }
 
@@ -26,6 +25,8 @@ or after its initialization
 $qr = new ExampleQuerableResource();
 $qr->filters->add('email')->field('email')->condition('like%');
 //...
+```
+```php
 $query = User::select(['id','name','email'])->where('id','>',0);
 $qr2 =  new QueryBuilder($query);
 $qr2->filters->add('name')->field('name')->condition('%like%');
@@ -62,43 +63,28 @@ $qr->filters->add('label')
            ->where('field2','like',$value);
    });
 ```
-### Additional defining methods
-This library allows many ways to access and define the fiters:
-you can define condition and field directly on the add or set function
-```php
-$resource->filters->add(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
-$resource->filters->set(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
-```
-Or call it as a parameter, array or function (it will work like the *add* method)
-```php
-// Called as a parameter
-$qr->filters-><FILTER_NAME>;
-
-// Accessed as an array
-$qr->filters['<FILTER_NAME>'];
-// Called as a function
-$qr->filters-><FILTER_NAME>([<CONDITION:string|callable>],[<FIELD_NAME:string>]);
-```
-
-The *add* and *set* function can be called also on the condition allowing a fluent filter definition:
-
-```php
-$qr->filters
-     ->add('name')->field('name')->condition('like')
-     ->add('email')->field('email')->condition('like'); //the add funtion will add a new filter and set the definition on the new one.
-```
-
 ### Removing filters
 
 You can remove a filter with 
-```php $qr->filters->remove('<FILTER_NAME>');```
+
+```php 
+$qr->filters->remove('<FILTER_NAME>');
+```
+
 or with unset function
-```php unset($qr->filters['<FILTER_NAME>']);```
+
+```php
+unset($qr->filters['<FILTER_NAME>']);
+```
 
 If you wish to remove all filters use
-```php $qr->removeFilters();```
+```php 
+$qr->removeFilters();
+```
 or
-```php $qr->filters->removeAll();```
+```php
+$qr->filters->removeAll();
+```
 
 
 ### Filter query parameter
@@ -146,4 +132,30 @@ $resource->filters->add('filter2','like','fieldB');
 // If fitler1 or filter2 are not empty fitler3 will be ignored
 $resource->filters->add('filter3','=','fieldC')->applyIfNotPresent('filter1','filter2');
 ```
+### Alternative filter defining methods
+This library allows many ways to access and define the fiters:
+you can define condition and field directly on the add or set function
+```php
+$resource->filters->add(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+$resource->filters->set(<FILTER_NAME:string>,[<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+```
+Or call it as a parameter, array or function (it will work like the *add* method)
+```php
+// Called as a parameter
+$qr->filters-><FILTER_NAME>;
+
+// Accessed as an array
+$qr->filters['<FILTER_NAME>'];
+// Called as a function
+$qr->filters-><FILTER_NAME>([<CONDITION:string|callable>],[<FIELD_NAME:string>]);
+```
+
+The *add* and *set* function can be called also on the condition allowing a fluent filter definition:
+
+```php
+$qr->filters
+     ->add('name')->field('name')->condition('like')
+     ->add('email')->field('email')->condition('like'); //the add funtion will add a new filter and set the definition on the new one.
+```
+
 
