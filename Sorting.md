@@ -40,4 +40,4 @@ Or
     page?order_by=field1,field2:asc,field3:desc
 Or
 
-    page?order_by=field1,+field2,-field3
+    page?order_by=field1,^field2,-field3
