@@ -55,6 +55,11 @@ $qr->filter('filter-name2','=');
 // With optional condition and field name
 $qr->filter('filter-name3','=','query-field');
 ```
+
+## Setting filter parameters
+Apart from the name all the filter parameters can be changed via method invocation.
+
+
 ## Removing a filter
 To remove a filter use the **removeFilter** function of the `ResourceQuery` class or the **remove** function on the filter.
 Optionally filters can be removed via the unset function on the filters parameter
@@ -64,6 +69,13 @@ $qr->removeFilter('filter-name');
 $qr->filter('filter-name2')->remove();
 //Or
 unset($qr->filters['filter-name3']);
+```
+To remove all filters you can use the *removeFilters* function of `ResourceQuery` class or the *removeAll* function of the filters parameter
+
+```php
+$qr->removeFilters();
+//Or
+$qr->filters->removeAll();
 ```
 
 ## Checking for filter existance
