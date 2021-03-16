@@ -13,7 +13,9 @@ class ExampleQuerableResource extends ResourceQuery {
 
     protected function init()
     {
-        $this->filters->add('name')->field('name')->condition('%like%');
+        $this
+            ->filter('name','like%')
+            ->filter('email','%like%');
         //...
     }
 
@@ -23,14 +25,15 @@ or after its initialization
 
 ```php
 $qr = new ExampleQuerableResource();
-$qr->filters->add('email')->field('email')->condition('like%');
+$qr->filter('name','like%')
+   ->filter('email','%like%');
 //...
 ```
 ```php
 $query = User::select(['id','name','email'])->where('id','>',0);
-$qr2 =  new QueryBuilder($query);
-$qr2->filters->add('name')->field('name')->condition('%like%');
-$qr2->filters->add('email')->field('email')->condition('like%');
+$qr =  new QueryBuilder($query);
+$qr->filter('name','like%')
+   ->filter('email','%like%');
 ```
 The *init* function will be called after the class constructor so any additional filters will be applied after.
 
@@ -38,13 +41,17 @@ The *init* function will be called after the class constructor so any additional
 Filters are composed of a filter name (request query parameter associated with the filter), 
 a condition used to parse the filters and a field name used to specify the table field to apply the filter to.
 
-You can add the filter via the **add** or **set** function, the add method will add or edit an existing filter, the set method will overwrite it if exists.
+You can add filters with the **filter** function in the main *ResourceQuery* class (alias to filters->add function) or via the **add** or **set** function in the **filter** propriety.
+The **add** method will add or edit an existing filter, the **set** method will overwrite every setting if the filter exists.
 
 ```php
 $qr = new ExampleQuerableResource();
+$qr->filter('filter-label','=','fieldA');
+//alias of
 $qr->filters->add('filter-label')->field('fieldA')->condition('=');
 $qr->filters->set('filter-label2')->field('fieldB')->condition('%like%');
 ```
+
 ### Filter  conditions
 The condition can be either a base SQL condition (like `=`,`!=`,`<>`,`like`,`in`, etc.), 
 a shortand helper like `like%`,`%like` or `%like%` that will add a "%" character before, after or at both ends of the input
