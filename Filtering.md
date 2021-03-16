@@ -58,10 +58,39 @@ $qr->filter('filter-name3','=','query-field');
 
 ## Setting filter parameters
 Apart from the name all the filter parameters can be changed via method invocation.
+Available functions are:
+* **field(String|null $field)** - will set the filter field to the specified value
+* **condition(string|callable)** - will set the filter condition to the specified value
+* ** defaultValue($value)** - Will set a default value if the client won't specify a value (***WIP***)
+* ** formatValue(callable|null $formatter)** - Will apply a callable function that will parse the user data
+* ** applyIf(callable $cnd)** - Will apply this filter only if the callable returns true
+* ** applyIfPresent(string|array $name,...)** - Will only apply this condition if all the specified filters are present on the query
+* ** applyIfNotPresent(string|array $name,...)** - Will only apply this condition if all the filters specifiead are NOT present on the query
+All this functions can be declarent via a fluent interface as they return the filter istance:
 
+```php
+$qr->filter('filter1')
+        ->field('field')
+        ->condition('like%')
+   ->filter('filter2')
+        ->condition('=')
+        ->field('field2')
+        ->applyIf(function($filters, $condition){return true;})//just an example
+   ->filter('filter3')
+        ->condition('>=')
+        ->field('field3')
+        ->applyIfPresent('filter1','filter2')
+        ->defaultValue(3)
+   ->filter('filter4','=','field4')
+        ->applyIfNotPresent(['filter1','filter3'])
+        ->defaultValue(3)
+   ;
+```
+
+//defaultValue
 
 ## Removing a filter
-To remove a filter use the **removeFilter** function of the `ResourceQuery` class or the **remove** function on the filter.
+To remove a filter definition use the **removeFilter** function of the `ResourceQuery` class or the **remove** function on the filter.
 Optionally filters can be removed via the unset function on the filters parameter
 ```php
 $qr->removeFilter('filter-name');
@@ -70,7 +99,7 @@ $qr->filter('filter-name2')->remove();
 //Or
 unset($qr->filters['filter-name3']);
 ```
-To remove all filters you can use the *removeFilters* function of `ResourceQuery` class or the *removeAll* function of the filters parameter
+To remove all filter definitions you can use the *removeFilters* function of `ResourceQuery` class or the *removeAll* function of the filters parameter
 
 ```php
 $qr->removeFilters();
