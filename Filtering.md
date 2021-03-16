@@ -5,9 +5,54 @@ Each filter is composed of a **name** (the label that will be used by the client
 
 The filter name must be unique, you can define multiple filters using the same table field but with different setting by using different field names.
 
-The condition can be either a base SQL condition (like =,!=,<>,like,in, etc.), a shortand helper like *like%*, *%like* or *%like%* that will add a "%" character before, after or at both ends of the input or a Callable function that will resolve the filter.
+The condition can be either a base SQL condition ( *=*, *!=*, *<>*, *like*, *in*, etc.), a shortand helper like *like%*, *%like* or *%like%* that will add a "%" character before, after or at both ends of the input or a Callable function that will resolve the filter.
 
 The filter field must be accessible by the base query; if not specified the filter name will be used (do mind that the filter name may not be directly mapped to a valid query field, in that case the field must be explicitly specified).
 
 
+***Note:*** Keep in mind that filters will define a set of rules on how the client can filter the data; the actual filtering is done by the client and not statically applied to the query.
+
 ## Defining filters
+
+Filters can be defined after class instantiation if using `QueryBuilder` or if you want to edit filters from an already defined class
+```php
+//--- Using QueryBuilder ---//
+$query = User::select(['id','name','email'])->where('id','>',0);
+$qr =  new QueryBuilder($query);
+$qr->filter('name','like%')
+   ->filter('email','%like%');
+//...
+//--- Editing filters of an already defined class ---//
+$qr = new ExampleQuerableResource();
+$qr->filter('name','like%')
+   ->filter('email','%like%');
+//...
+```
+or in the *init* function on the defined class
+
+```php
+class ExampleQuerableResource extends ResourceQuery {
+    protected function init()
+    {
+        // Define filters here
+        $this
+            ->filter('name','like%')
+            ->filter('email','%like%');
+        //...
+    }
+    //...
+}
+```
+The init function will be called in the class constructor.
+
+## Adding filters
+To add a filter 
+
+```php
+// Only with a name and default field and condition 
+$qr->filter('filter-name'); // equals to $qr->filter('filter-name','=','filter-name'); 
+// With optional condition
+$qr->filter('filter-name2','=');
+// With optional condition and field name
+$qr->filter('filter-name2','=','query-field');
+```
