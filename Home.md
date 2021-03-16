@@ -82,3 +82,18 @@ class MyController extends Controller {
     //...
 }
 ```
+
+## Fluent definition
+This class uses fluent definition for elegantly set all the options changing scopes automatically for each filter or order definition:
+```php
+$qr->filter('filter1)//enters filter1 filter scope
+      ->field('field1')
+      //...
+   ->filter('filter2)//enters filter2 filter scope
+      ->field('field2')
+      //...
+   ->orderBy('order1')//enters order1 order scope
+      //...
+;
+```
+
