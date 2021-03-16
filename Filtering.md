@@ -46,13 +46,23 @@ class ExampleQuerableResource extends ResourceQuery {
 The init function will be called in the class constructor.
 
 ## Adding filters
-To add a filter 
-
+To add a filter use the **filter** function of the `ResourceQuery` class; this will return the defined filter if another with the same name is present or add a new one:
 ```php
 // Only with a name and default field and condition 
 $qr->filter('filter-name'); // equals to $qr->filter('filter-name','=','filter-name'); 
 // With optional condition
 $qr->filter('filter-name2','=');
 // With optional condition and field name
-$qr->filter('filter-name2','=','query-field');
+$qr->filter('filter-name3','=','query-field');
 ```
+## Removing a filter
+To remove a filter use the **removeFilter** function of the `ResourceQuery` class or the **remove** function on the filter.
+Optionally filters can be removed via the unset function on the filters parameter
+```php
+$qr->removeFilter('filter-name');
+//Or
+$qr->filter('filter-name2')->remove();
+//Or
+unset($qr->filters['filter-name3']);
+```
+
