@@ -66,3 +66,17 @@ $qr->filter('filter-name2')->remove();
 unset($qr->filters['filter-name3']);
 ```
 
+## Checking for filter existance
+To check if a filter is defined use the *filterExists* function of `ResourceQuery` class or check via isset function on the filters parameter
+
+```php
+$qr->filterExists('filter-name');
+// Or
+isset($qr->filters['filter-name']);
+```
+## Getting a filter
+To return a filter definition if present (without creating it if not present like with the *filter* function) you can access the filters parameter of `ResourceQuery` like an array
+```php
+$filter = $qr->filters['filter-name'];
+// can contain null or a FilterCondition instance
+```
