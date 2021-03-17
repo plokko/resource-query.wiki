@@ -86,7 +86,7 @@ rq.get({cancelToken})
 cancelcancelToken.cancel();
 ```
 
-See [Axios request configuration](https://github.com/axios/axios#request-config) for other supported configuration options (some properties may be ignored)
+As this plugin is based on Axio see [Axios request configuration](https://github.com/axios/axios#request-config) for other supported configuration options (some properties may be ignored)
 
 ## Paginator helper
 To help fetching paginated data you can use the `Paginator` helper by calling the paginate function
