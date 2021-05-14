@@ -1,4 +1,4 @@
-This package allows the definition of filters applicable to the base query by the user.
+This package allows the user to filter returned data via defined parameters called filters.
 
 ## Defining filters
 
@@ -38,50 +38,80 @@ $qr->filter('name','like%')
 The *init* function will be called after the class constructor so any additional filters will be applied after.
 
 ## Adding filters
-Filters are composed of a filter name (request query parameter associated with the filter), 
-a condition used to parse the filters and a field name used to specify the table field to apply the filter to.
+Filters are composed of three main components:
+an unique filter **name** that will be used as query parameter, 
+a **condition** that will be used to filter the data, and a **field** that specifies to what table field the filter will be applied.
 
-You can add filters with the **filter** function in the main *ResourceQuery* class (alias to filters->add function) or via the **add** or **set** function in the **filter** propriety.
-The **add** method will add or edit an existing filter, the **set** method will overwrite every setting if the filter exists.
+You can add filters with the **filter** function by passing all the filter configuration or by adding it afterwards.
+
+Note: if no field is specified the filter name will be automatically used as field (and will cause errors if not exists) and '=' will be used as a default condition.
 
 ```php
 $qr = new ExampleQuerableResource();
-$qr->filter('filter-label','=','fieldA');
-//alias of
+//You can specify all the basic filter parameter in the builder
+$qr->filter('filter-name','=','table-field');
+//or specify just the filter name and customize it afterwards
+$qr->filter('filter-name2')
+   ->field('table-field2');
+   ->condition('%like%');
+
+```
+
+You can also add a filter with the filters->add method (alias to filter method)
+```php
+//alias of $qr->filter(...)
 $qr->filters->add('filter-label')->field('fieldA')->condition('=');
+```
+The previous functions will add a filter if not exists and edit it if it already exists without overwriting all the previous informations;
+If you want to re-define all the filter information you can use the fiters->set function.
+```php
 $qr->filters->set('filter-label2')->field('fieldB')->condition('%like%');
 ```
 
 ### Filter  conditions
-The condition can be either a base SQL condition (like `=`,`!=`,`<>`,`like`,`in`, etc.), 
-a shortand helper like `like%`,`%like` or `%like%` that will add a "%" character before, after or at both ends of the input
-or a Callable function that will resolve the filter.
+The filter condition can be either an SQL condition (like `=`,`!=`,`<>`,`like`,`in`, etc.), 
+a shortand helper like `like%`,`%like` or `%like%` that will perform an SQL `like` compare adding a "%" character before, after or at both ends of the input, or a Callable function that will resolve the filter.
 
-To the Callable filter will be passed 3 parameters:
+Example:
+```php
+$qr
+   ->filter('filter1')
+      ->condition('=')//Will preforma a direct compare
+   ->filter('filter2')
+      ->condition('like')//Will perform a like
+   ->filter('filter3')
+      ->condition('>=')//Check if the field is greater than the value
+   ->filter('filter4')
+      ->condition('like%')//Check if the field start with the specified value
+   ->filter('filter5')
+      ->condition('%like%')//Check if the field contains the specified value
+;
+```
+
+
+The Callable condition will have 3 parameters:
  1. `\Illuminate\Database\Eloquent\Builder` $query - The query where to apply the filter
  2. `mixed` $value - The filtered value
- 3. `FilterCondition` $condition - The current condition, used to retrive condition or field name, etc. 
+ 3. `FilterCondition` $filter - The current filter, used to retrive condition or field name, etc. 
 
 ```php
-$qr->filters->add('label')
-//->field('field') //<-- Field is optional for callback filters as you will write your own query
-->condition(function($query,$value,FilterCondition $condition){
-     $query->where('field1','like',$value)//Your custom query, just an example
-           ->where('field2','like',$value);
-   });
+$qr
+   ->filter('filter1')
+      ->condition(function($query,$value,$filter){
+            $q->where('field1','>=',FilterCondition $value)
+              ->orWhere('field2','<=',$value);//Just a basic example, you can do whatever you want to the query
+            //you can retrieve field name by reading $filter->name
+      });
 ```
+
 ### Removing filters
 
 You can remove a filter with 
 
 ```php 
-$qr->filters->remove('<FILTER_NAME>');
-```
-
-or with unset function
-
-```php
-unset($qr->filters['<FILTER_NAME>']);
+$qr->removeFilter('<filter-name>');
+//Or
+$qr->filters->remove('<filter-name>');
 ```
 
 If you wish to remove all filters use
@@ -94,6 +124,11 @@ $qr->filters->removeAll();
 ```
 
 
+Additionally you can remove a filter using the unset function
+```php
+unset($qr->filters['<filter-name>']);
+```
+
 ### Filter query parameter
 Filters are passed as query parameters, to avoid query parameter conflicts they can be encapsulated as a query array (ex. "url?filter[name]=value1&filter[email]=value2" ) by defining it with `setQueryParameter` on the FilterBuilder
 
@@ -103,13 +138,13 @@ $qr->filters->setQueryParameter('filter');//<-- 'filter' will be used as the roo
 
 By default `'filter'` will be used as a query parameter, if the query parameter is set to `null` the root query parameter will be used (ex.: "url?name=value1&email=value2")
 
-### Additional filter rules
+### Additional filter options
 
 #### Default filter value
 If you want to apply a default value if the field is not present you can use defaultValue function:
 
 ```php
-$resource->filters->add('filter1','=','fieldA')->defaultValue('1234');//If filter "filter1" is not set it will be applied with value "123"
+$resource->filter('filter1','=','fieldA')->defaultValue('1234');//If filter "filter1" is not set it will be applied with value "123"
 ```
 
 #### Value formatting
