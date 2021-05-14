@@ -41,11 +41,11 @@ class ExampleResourceQuery extends ResourceQuery{
 ### Using the builder
 
 ```php
-use plokko\ResourceQuery\QueryBuilder;
+use plokko\ResourceQuery\ResourceQueryBuilder;
 //...
 $query = User::select(['id','name','email'])->where('id','>',0);
 //Add the base query
-$resource =  new QueryBuilder($query);
+$resource =  new ResourceQueryBuilder($query);
 ```
 
 
@@ -72,7 +72,7 @@ class MyController extends Controller {
     */
     public function example2(Request $request){
         $query = User::select(['id','name','email'])->where('id','>',0);
-        $resource =  new QueryBuilder($query);
+        $resource =  new ResourceQueryBuilder($query);
 
         if($request->ajax()){
             return $resource;

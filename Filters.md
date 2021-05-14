@@ -31,7 +31,7 @@ $qr->filter('name','like%')
 ```
 ```php
 $query = User::select(['id','name','email'])->where('id','>',0);
-$qr =  new QueryBuilder($query);
+$qr =  new ResourceQueryBuilder($query);
 $qr->filter('name','like%')
    ->filter('email','%like%');
 ```
